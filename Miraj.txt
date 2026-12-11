@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة التفسير التفاعلية - إعداد المعلمة : رزيقة الهذلي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .box-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .box-card:hover:not(.opened) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 18px -5px rgba(15, 118, 110, 0.18);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-l from-teal-800 via-teal-700 to-emerald-700 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 text-center sm:text-right">
+                <div class="bg-white/15 p-2.5 rounded-xl border border-white/20">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">منصة التفسير التفاعلية</h1>
+                    <p class="text-xs sm:text-sm text-teal-100">أوراق عمل واختبارات قصيرة وألعاب تعليمية في تفسير القرآن الكريم</p>
+                </div>
+            </div>
+
+            <!-- Student Info Pill & Timer -->
+            <div class="flex items-center gap-2 flex-wrap justify-center">
+                <div id="liveTimerBadge" class="hidden items-center gap-1.5 bg-amber-300 text-slate-900 font-bold px-3.5 py-1.5 rounded-full text-sm shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="liveTimerText">00:00</span>
+                </div>
+                <button onclick="openStudentModal()" id="studentProfileBtn" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 transition px-3.5 py-1.5 rounded-full text-sm font-bold border border-white/25">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    <span id="studentDisplayLabel">تسجيل اسم الطالبة</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-teal-900/45 border-t border-white/10">
+            <div class="max-w-6xl mx-auto px-2 sm:px-4 flex overflow-x-auto">
+                <button onclick="switchMainTab('worksheets')" id="tab-worksheets" class="nav-tab flex-1 py-3 px-4 text-sm sm:text-base font-bold border-b-4 border-amber-300 text-white bg-white/10 whitespace-nowrap transition flex items-center justify-center gap-2">
+                    <span>أوراق العمل التفاعلية</span>
+                </button>
+                <button onclick="switchMainTab('quizzes')" id="tab-quizzes" class="nav-tab flex-1 py-3 px-4 text-sm sm:text-base font-bold border-b-4 border-transparent text-teal-100 hover:text-white whitespace-nowrap transition flex items-center justify-center gap-2">
+                    <span>الاختبارات القصيرة</span>
+                </button>
+                <button onclick="switchMainTab('games')" id="tab-games" class="nav-tab flex-1 py-3 px-4 text-sm sm:text-base font-bold border-b-4 border-transparent text-teal-100 hover:text-white whitespace-nowrap transition flex items-center justify-center gap-2">
+                    <span>الألعاب التفاعلية</span>
+                </button>
+                <button onclick="switchMainTab('teacher')" id="tab-teacher" class="nav-tab flex-1 py-3 px-4 text-sm sm:text-base font-bold border-b-4 border-transparent text-teal-100 hover:text-white whitespace-nowrap transition flex items-center justify-center gap-2">
+                    <span>لوحة نتائج المعلمة</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+        
+        <!-- Lesson Selector Bar (Visible on Student Tabs) -->
+        <div id="mapSelectorContainer" class="mb-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                <span class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+                    اختاري الموضوع الدراسي:
+                </span>
+                <span id="sectionBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                    قسم أوراق العمل التفاعلية
+                </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="mapButtonsGrid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Dynamic Content Area -->
+        <div id="appContent" class="fade-in">
+            <!-- Rendered by JS -->
+        </div>
+
+    </main>
+
+    <!-- Fixed Bottom Footer -->
+    <footer class="bg-slate-900 text-white py-3.5 px-4 text-center border-t-4 border-teal-600 mt-auto shadow-inner">
+        <p class="text-sm sm:text-base font-bold tracking-wide text-teal-100">
+            إعداد المعلمة : رزيقة الهذلي
+        </p>
+    </footer>
+
+    <!-- Student Registration Modal -->
+    <div id="studentModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 fade-in">
+            <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                <h3 class="text-xl font-extrabold text-slate-800">بيانات الطالبة</h3>
+                <button onclick="closeStudentModal()" class="text-slate-400 hover:text-slate-700 font-bold px-2 py-1 rounded-lg">إغلاق</button>
+            </div>
+            <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                يرجى إدخال اسم الطالبة لاحتساب الوقت المستغرق وعدد مرات الإعادة وإرسال النتيجة إلى المعلمة رزيقة الهذلي.
+            </p>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">اسم الطالبة <span class="text-rose-600">*</span></label>
+                    <input type="text" id="inputStudentName" placeholder="اكتبي الاسم الثلاثي هنا" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-slate-800 font-medium">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">الشعبة / الفصل الدراسي</label>
+                    <input type="text" id="inputStudentClass" placeholder="مثال: الشعبة الأولى" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-slate-800 font-medium">
+                </div>
+                <p id="modalErrorMsg" class="text-xs text-rose-600 font-bold hidden">يرجى كتابة اسم الطالبة قبل البدء.</p>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="saveStudentAndProceed()" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 rounded-xl shadow transition">
+                        حفظ والبدء
+                    </button>
+                    <button onclick="closeStudentModal()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+                        إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Summary Modal -->
+    <div id="resultModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 fade-in text-center">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-3 font-extrabold text-lg border border-emerald-200">
+                تم
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-800 mb-1">تم حفظ وإرسال النتيجة بنجاح</h3>
+            <p class="text-xs text-slate-500 mb-4">تم تسجيل النتيجة في سجل المعلمة رزيقة الهذلي</p>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-right space-y-2.5 mb-5 text-sm">
+                <div class="flex justify-between border-b border-slate-200 pb-2">
+                    <span class="text-slate-500 font-medium">اسم الطالبة:</span>
+                    <span id="resName" class="font-bold text-slate-800"></span>
+                </div>
+                <div class="flex justify-between border-b border-slate-200 pb-2">
+                    <span class="text-slate-500 font-medium">الدرس:</span>
+                    <span id="resMap" class="font-bold text-teal-800"></span>
+                </div>
+                <div class="flex justify-between border-b border-slate-200 pb-2">
+                    <span class="text-slate-500 font-medium">نوع النشاط:</span>
+                    <span id="resType" class="font-bold text-slate-800"></span>
+                </div>
+                <div class="flex justify-between border-b border-slate-200 pb-2">
+                    <span class="text-slate-500 font-medium">الدرجة:</span>
+                    <span id="resScore" class="font-extrabold text-emerald-700 text-base"></span>
+                </div>
+                <div class="flex justify-between border-b border-slate-200 pb-2">
+                    <span class="text-slate-500 font-medium">الوقت المستغرق:</span>
+                    <span id="resTime" class="font-bold text-amber-700"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500 font-medium">عدد مرات الإعادة:</span>
+                    <span id="resAttempt" class="font-bold text-indigo-700"></span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button onclick="copyResultReport()" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 px-4 rounded-xl shadow transition">
+                    نسخ تقرير النتيجة
+                </button>
+                <button onclick="closeResultModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-5 rounded-xl transition">
+                    إغلاق
+                </button>
+            </div>
+            <p id="copyFeedback" class="text-xs text-emerald-700 font-bold mt-2 hidden">تم نسخ تقرير النتيجة إلى الحافظة.</p>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toastNotification" class="fixed bottom-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-lg z-50 hidden transition-opacity">
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. STRICT CURRICULUM DATA (DIRECT QUESTIONS, NO MAP REFERENCES)
+        // ==========================================
+        const MAPS_DATA = [
+            {
+                id: 'map1',
+                title: 'تفسير سورة الحجر من ٨٥ - ٩٩',
+                shortTitle: 'سورة الحجر (٨٥ - ٩٩)',
+                worksheet: {
+                    matchingTitle: 'النشاط الأول: اختاري المعنى الصحيح لكل كلمة',
+                    matchingPairs: [
+                        { term: 'المقتسمين', answer: 'المتحالفين على تكذيب الأنبياء وإيذائهم' },
+                        { term: 'عضين', answer: 'أقسام وأجزاء حيث تفرقت في القرآن أقوالهم' },
+                        { term: 'اليقين', answer: 'الموت' },
+                        { term: 'سبع من المثاني', answer: 'سورة الفاتحة' }
+                    ],
+                    matchingOptions: [
+                        'المتحالفين على تكذيب الأنبياء وإيذائهم',
+                        'أقسام وأجزاء حيث تفرقت في القرآن أقوالهم',
+                        'الموت',
+                        'سورة الفاتحة'
+                    ],
+                    selectTitle: 'النشاط الثاني: أكملي العبارات الآتية باختيار الإجابة الصحيحة',
+                    selectQuestions: [
+                        {
+                            prompt: 'وجه الدلالة من قوله تعالى {فوربك لنسألنهم أجمعين عما كانوا يعملون} هو:',
+                            answer: 'ثبوت الجزاء والعقاب يوم القيامة',
+                            options: ['ثبوت الجزاء والعقاب يوم القيامة', 'الرضاء بما قسم الله', 'تفسير القرآن بالقرآن']
+                        },
+                        {
+                            prompt: 'العبادة القلبية المستخلصة من قوله تعالى {لا تمدن عينيك إلى ما متعنا به أزواجاً منهم} هي:',
+                            answer: 'الرضاء بما قسم الله',
+                            options: ['الصفح الجميل', 'الرضاء بما قسم الله', 'التواضع']
+                        },
+                        {
+                            prompt: 'فسر تعالى المستهزئين بأنهم الذين يجعلون مع الله إله آخر، وهذه الطريقة هي:',
+                            answer: 'تفسير القرآن بالقرآن',
+                            options: ['ثبوت الجزاء والعقاب يوم القيامة', 'تفسير القرآن بالقرآن', 'الإعراض عن المستهزئين']
+                        },
+                        {
+                            prompt: 'الآداب الأربعة التي ينبغي للداعي التحلي بها هي:',
+                            answer: 'الصفح الجميل، التواضع، الإعراض عن المستهزئين، الإستعانة بالتسبيح والصلاة',
+                            options: [
+                                'الصفح الجميل، التواضع، الإعراض عن المستهزئين، الإستعانة بالتسبيح والصلاة',
+                                'العلم، الإخلاص، المحبة، اليقين',
+                                'شدة الفزع، عدم إجابة طلبهم، توبيخهم بسبب تفريطهم'
+                            ]
+                        }
+                    ]
+                },
+                quiz: [
+                    {
+                        q: 'المقصود بـ (اليقين):',
+                        options: ['سورة الفاتحة', 'الموت', 'الصفح الجميل'],
+                        correct: 1
+                    },
+                    {
+                        q: 'المقصود بـ (سبع من المثاني):',
+                        options: ['الموت', 'سورة الفاتحة', 'التواضع'],
+                        correct: 1
+                    },
+                    {
+                        q: 'يدل قوله تعالى {فوربك لنسألنهم أجمعين عما كانوا يعملون} على:',
+                        options: ['الرضاء بما قسم الله', 'ثبوت الجزاء والعقاب يوم القيامة', 'الإعراض عن المستهزئين'],
+                        correct: 1
+                    },
+                    {
+                        q: 'معنى كلمة (المقتسمين):',
+                        options: ['المتحالفين على تكذيب الأنبياء وإيذائهم', 'أقسام وأجزاء حيث تفرقت في القرآن أقوالهم', 'الذين يجعلون مع الله إله آخر'],
+                        correct: 0
+                    },
+                    {
+                        q: 'معنى كلمة (عضين):',
+                        options: ['الموت', 'أقسام وأجزاء حيث تفرقت في القرآن أقوالهم', 'سورة الفاتحة'],
+                        correct: 1
+                    },
+                    {
+                        q: 'العبادة القلبية المستخلصة من قوله تعالى {لا تمدن عينيك إلى ما متعنا به أزواجاً منهم}:',
+                        options: ['الرضاء بما قسم الله', 'التواضع', 'الصفح الجميل'],
+                        correct: 0
+                    },
+                    {
+                        q: 'فسر تعالى المستهزئين بأنهم الذين يجعلون مع الله إله آخر، وهذه الطريقة هي:',
+                        options: ['تفسير القرآن بالقرآن', 'ثبوت الجزاء والعقاب', 'الإستعانة بالتسبيح والصلاة'],
+                        correct: 0
+                    },
+                    {
+                        q: 'أي مما يلي يعد من الآداب التي ينبغي للداعي التحلي بها؟',
+                        options: ['الإستعانة بالتسبيح والصلاة', 'الإنفاق في العلن', 'الرسوخ والعلو والنفع'],
+                        correct: 0
+                    }
+                ],
+                gameBoxes: [
+                    {
+                        boxTitle: 'الصندوق الأول',
+                        question: 'ما الكلمة التي تعني: المتحالفين على تكذيب الأنبياء وإيذائهم؟',
+                        options: ['المقتسمين', 'عضين', 'اليقين'],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق الثاني',
+                        question: 'ما الكلمة التي تعني: أقسام وأجزاء حيث تفرقت في القرآن أقوالهم؟',
+                        options: ['سبع من المثاني', 'عضين', 'المقتسمين'],
+                        correct: 1
+                    },
+                    {
+                        boxTitle: 'الصندوق الثالث',
+                        question: 'ما المقصود بـ (اليقين) و(سبع من المثاني) على الترتيب؟',
+                        options: ['الموت / سورة الفاتحة', 'سورة الفاتحة / الموت', 'التواضع / الصفح الجميل'],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق الرابع',
+                        question: 'ما وجه الدلالة من قوله تعالى {فوربك لنسألنهم أجمعين عما كانوا يعملون}؟',
+                        options: ['الرضاء بما قسم الله', 'ثبوت الجزاء والعقاب يوم القيامة', 'تفسير القرآن بالقرآن'],
+                        correct: 1
+                    },
+                    {
+                        boxTitle: 'الصندوق الخامس',
+                        question: 'ما العبادة القلبية المستخلصة من قوله تعالى {لا تمدن عينيك إلى ما متعنا به أزواجاً منهم}؟',
+                        options: ['الصفح الجميل', 'الإعراض عن المستهزئين', 'الرضاء بما قسم الله'],
+                        correct: 2
+                    },
+                    {
+                        boxTitle: 'الصندوق السادس',
+                        question: 'كم عدد الآداب التي ينبغي للداعي التحلي بها، وما أولها؟',
+                        options: ['٤ آداب، وأولها: الصفح الجميل', '٣ آداب، وأولها: التواضع', '٥ آداب، وأولها: اليقين'],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 'map2',
+                title: 'تفسير سورة إبراهيم من ٢٤ - ٣١',
+                shortTitle: 'سورة إبراهيم (٢٤ - ٣١)',
+                worksheet: {
+                    matchingTitle: 'النشاط الأول: أكملي عناصر التشبيه والمصطلحات',
+                    matchingPairs: [
+                        { term: 'وجه الشبه في تشبيه الكلمة الطيبة بكلمة التوحيد', answer: 'الرسوخ والعلو والنفع' },
+                        { term: 'وجه الشبه في تشبيه الكلمة الخبيثة بالشجرة الخبيثة', answer: 'الاستئصال' },
+                        { term: 'الغرض من الأمر في (قل تمتعوا فإن مصيركم إلى النار)', answer: 'التهديد' },
+                        { term: 'ركنا كلمة التوحيد (لا إله إلا الله)', answer: 'النفي، والإثبات' }
+                    ],
+                    matchingOptions: [
+                        'الرسوخ والعلو والنفع',
+                        'الاستئصال',
+                        'التهديد',
+                        'النفي، والإثبات'
+                    ],
+                    selectTitle: 'النشاط الثاني: اختاري الإجابة الصحيحة لكل سؤال',
+                    selectQuestions: [
+                        {
+                            prompt: 'المقصود بـ (الذين بدلوا) وبـ (نعمة الله) في قوله تعالى (ألم ترى الذين بدلوا نعمة الله كفراً):',
+                            answer: 'الذين بدلوا: كفار قريش، ونعمة الله: إرسال محمد صلى الله عليه وسلم إليهم',
+                            options: [
+                                'الذين بدلوا: كفار قريش، ونعمة الله: إرسال محمد صلى الله عليه وسلم إليهم',
+                                'الذين بدلوا: المستهزئون، ونعمة الله: سورة الفاتحة',
+                                'الذين بدلوا: أهل الجنة، ونعمة الله: الرسوخ والنفع'
+                            ]
+                        },
+                        {
+                            prompt: 'فسرت الآية (واحلوا قومهم دار البوار جهنم يصلونها) دار البوار بأنها جهنم، وهذا من:',
+                            answer: 'تفسير القرآن بالقرآن',
+                            options: ['أركان التوحيد', 'تفسير القرآن بالقرآن', 'شروط كلمة التوحيد']
+                        },
+                        {
+                            prompt: 'من فضل كلمة التوحيد:',
+                            answer: 'مفتاح للجنة، وموجبة للفوز بشفاعة النبي عليه السلام',
+                            options: [
+                                'مفتاح للجنة، وموجبة للفوز بشفاعة النبي عليه السلام',
+                                'الرسوخ والعلو والنفع',
+                                'تذكير للآخرين وتشجيع لهم'
+                            ]
+                        },
+                        {
+                            prompt: 'شروط كلمة التوحيد هي:',
+                            answer: 'العلم - الإخلاص - المحبة - اليقين - القبول - الصدق - الانقياد',
+                            options: [
+                                'العلم - الإخلاص - المحبة - اليقين - القبول - الصدق - الانقياد',
+                                'الصفح الجميل - التواضع - الإعراض عن المستهزئين',
+                                'شدة الفزع - عدم إجابة طلبهم - التوبيخ'
+                            ]
+                        }
+                    ]
+                },
+                quiz: [
+                    {
+                        q: 'الغرض من الأمر في قوله تعالى (قل تمتعوا فإن مصيركم إلى النار):',
+                        options: ['التوبيخ', 'التهديد', 'التشجيع'],
+                        correct: 1
+                    },
+                    {
+                        q: 'وجه الشبه في تشبيه الكلمة الطيبة بكلمة التوحيد هو:',
+                        options: ['الاستئصال', 'الرسوخ والعلو والنفع', 'التهديد'],
+                        correct: 1
+                    },
+                    {
+                        q: 'المشبه به في تشبيه الكلمة الخبيثة هو:',
+                        options: ['كلمة التوحيد', 'الشجرة الخبيثة', 'دار البوار'],
+                        correct: 1
+                    },
+                    {
+                        q: 'ركنا كلمة التوحيد (لا إله إلا الله) هما:',
+                        options: ['النفي والإثبات', 'العلم واليقين', 'الصدق والإخلاص'],
+                        correct: 0
+                    },
+                    {
+                        q: 'من فضل كلمة التوحيد:',
+                        options: ['مفتاح للجنة', 'الاستئصال', 'التهديد'],
+                        correct: 0
+                    },
+                    {
+                        q: 'المقصود بـ (نعمة الله) في قوله تعالى (ألم ترى الذين بدلوا نعمة الله كفراً):',
+                        options: ['إرسال محمد صلى الله عليه وسلم إليهم', 'كفار قريش', 'دار البوار'],
+                        correct: 0
+                    },
+                    {
+                        q: 'يكون الإنفاق في العلن أفضل من السر في حالات منها:',
+                        options: ['إذا كانت النفقة واجبة', 'إذا كان في الخفاء فقط', 'إذا كان من الكلمة الخبيثة'],
+                        correct: 0
+                    },
+                    {
+                        q: 'تفسير (دار البوار) بأنها (جهنم) في الآية يعد من:',
+                        options: ['تفسير القرآن بالقرآن', 'شروط التوحيد', 'أركان التوحيد'],
+                        correct: 0
+                    }
+                ],
+                gameBoxes: [
+                    {
+                        boxTitle: 'الصندوق الأول',
+                        question: 'ما الغرض من الأمر في قوله تعالى: (قل تمتعوا فإن مصيركم إلى النار)؟',
+                        options: ['التهديد', 'التوبيخ', 'التشجيع'],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق الثاني',
+                        question: 'في تشبيه الكلمة الطيبة بكلمة التوحيد، ما وجه الشبه؟',
+                        options: ['الاستئصال', 'الرسوخ والعلو والنفع', 'النفي والإثبات'],
+                        correct: 1
+                    },
+                    {
+                        boxTitle: 'الصندوق الثالث',
+                        question: 'في تشبيه الكلمة الخبيثة بالشجرة الخبيثة، ما وجه الشبه؟',
+                        options: ['الرسوخ والعلو والنفع', 'مفتاح للجنة', 'الاستئصال'],
+                        correct: 2
+                    },
+                    {
+                        boxTitle: 'الصندوق الرابع',
+                        question: 'ما ركنا كلمة التوحيد (لا إله إلا الله)؟',
+                        options: ['النفي، والإثبات', 'العلم، والعمل', 'الصدق، والقبول'],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق الخامس',
+                        question: 'ما الفضل الثاني لكلمة التوحيد بعد كونها مفتاح للجنة؟',
+                        options: ['موجبة للفوز بشفاعة النبي عليه السلام', 'تفسير القرآن بالقرآن', 'الإنفاق في العلن'],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق السادس',
+                        question: 'متى يكون الإنفاق في العلن أفضل من السر؟',
+                        options: [
+                            'إذا كانت النفقة واجبة، أو يقتدى به ويأمن الرياء، أو تذكيراً وتشجيعاً للآخرين',
+                            'في جميع الأحوال دون استثناء',
+                            'إذا كان سراً فقط'
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 'map3',
+                title: 'تفسير سورة الحجر من ٢٨ - ٥٠',
+                shortTitle: 'سورة الحجر (٢٨ - ٥٠)',
+                worksheet: {
+                    matchingTitle: 'النشاط الأول: طابقي معاني الكلمات والذنب الأول',
+                    matchingPairs: [
+                        { term: 'حمأ مسنون', answer: 'طين متغير اللون والرائحة' },
+                        { term: 'صلصال', answer: 'طين يابس' },
+                        { term: 'أول ذنب عُصي الله به في السماء', answer: 'الكبر' },
+                        { term: 'أول ذنب عُصي الله به في الأرض', answer: 'الحسد' }
+                    ],
+                    matchingOptions: [
+                        'طين متغير اللون والرائحة',
+                        'طين يابس',
+                        'الكبر',
+                        'الحسد'
+                    ],
+                    selectTitle: 'النشاط الثاني: اختاري الإجابة الصحيحة لكل سؤال',
+                    selectQuestions: [
+                        {
+                            prompt: 'نوع سورة الحجر وترتيبها في النزول:',
+                            answer: 'مكية، وترتيبها في النزول: بعد سورة يوسف',
+                            options: [
+                                'مكية، وترتيبها في النزول: بعد سورة يوسف',
+                                'مدنية، وترتيبها في النزول: قبل سورة يوسف',
+                                'مكية، وترتيبها في النزول: بعد سورة إبراهيم'
+                            ]
+                        },
+                        {
+                            prompt: 'عدد أبواب النار وعدد أبواب الجنة:',
+                            answer: 'عدد أبواب النار: ٧ ، وعدد أبواب الجنة: ٨',
+                            options: [
+                                'عدد أبواب النار: ٨ ، وعدد أبواب الجنة: ٧',
+                                'عدد أبواب النار: ٧ ، وعدد أبواب الجنة: ٨',
+                                'عدد أبواب النار: ٧ ، وعدد أبواب الجنة: ٧'
+                            ]
+                        },
+                        {
+                            prompt: 'من كرم الله تعالى على آدم عليه السلام:',
+                            answer: 'خلقه تعالى بيديه، نفخ فيه من روحه، أسجد له الملائكة',
+                            options: [
+                                'خلقه تعالى بيديه، نفخ فيه من روحه، أسجد له الملائكة',
+                                'نعيم ذا منافع، نعيم سالم من كل سوء',
+                                'الصفح الجميل، التواضع، الإعراض عن المستهزئين'
+                            ]
+                        },
+                        {
+                            prompt: 'من صفات نعيم الجنة:',
+                            answer: 'قلوب أهل الجنة خالية من الغل والحقد، ونعيم أبدي لا يتقطع',
+                            options: [
+                                'قلوب أهل الجنة خالية من الغل والحقد، ونعيم أبدي لا يتقطع',
+                                'طين متغير اللون والرائحة',
+                                'شدة الفزع وعدم إجابة طلبهم'
+                            ]
+                        }
+                    ]
+                },
+                quiz: [
+                    {
+                        q: 'نوع سورة الحجر:',
+                        options: ['مدنية', 'مكية'],
+                        correct: 1
+                    },
+                    {
+                        q: 'ترتيب سورة الحجر في النزول:',
+                        options: ['بعد سورة يوسف', 'قبل سورة يوسف'],
+                        correct: 0
+                    },
+                    {
+                        q: 'معنى (حمأ مسنون):',
+                        options: ['طين يابس', 'طين متغير اللون والرائحة'],
+                        correct: 1
+                    },
+                    {
+                        q: 'معنى (صلصال):',
+                        options: ['طين يابس', 'طين متغير اللون والرائحة'],
+                        correct: 0
+                    },
+                    {
+                        q: 'أول ذنب عُصي الله به في السماء هو:',
+                        options: ['الحسد', 'الكبر'],
+                        correct: 1
+                    },
+                    {
+                        q: 'أول ذنب عُصي الله به في الأرض هو:',
+                        options: ['الحسد', 'الكبر'],
+                        correct: 0
+                    },
+                    {
+                        q: 'عدد أبواب الجنة:',
+                        options: ['٧', '٨'],
+                        correct: 1
+                    },
+                    {
+                        q: 'عدد أبواب النار:',
+                        options: ['٧', '٨'],
+                        correct: 0
+                    }
+                ],
+                gameBoxes: [
+                    {
+                        boxTitle: 'الصندوق الأول',
+                        question: 'ما نوع سورة الحجر وما ترتيبها في النزول؟',
+                        options: ['مكية / بعد سورة يوسف', 'مدنية / قبل سورة يوسف', 'مكية / قبل سورة يوسف'],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق الثاني',
+                        question: 'ما معنى (حمأ مسنون) و(صلصال) على الترتيب؟',
+                        options: [
+                            'طين متغير اللون والرائحة / طين يابس',
+                            'طين يابس / طين متغير اللون والرائحة',
+                            'طين يابس / طين يابس'
+                        ],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق الثالث',
+                        question: 'ما أول ذنب عُصي الله به في السماء، وما أول ذنب عُصي الله به في الأرض؟',
+                        options: ['في السماء: الكبر / في الأرض: الحسد', 'في السماء: الحسد / في الأرض: الكبر', 'الكبر في السماء والأرض'],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق الرابع',
+                        question: 'ما مظاهر كرم الله تعالى على آدم عليه السلام؟',
+                        options: ['خلقه تعالى بيديه، نفخ فيه من روحه، أسجد له الملائكة', 'خلقه تعالى بيديه فقط', 'نفخ فيه من روحه فقط'],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق الخامس',
+                        question: 'كم عدد أبواب الجنة وكم عدد أبواب النار؟',
+                        options: ['الجنة ٨ أبواب، والنار ٧ أبواب', 'الجنة ٧ أبواب، والنار ٨ أبواب', 'كلاهما ٨ أبواب'],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق السادس',
+                        question: 'أي مما يلي ليس من صفات نعيم الجنة؟',
+                        options: ['نعيم منقطع وفيه مشقة', 'نعيم ذا منافع وسالم من كل سوء', 'قلوب أهل الجنة خالية من الغل والحقد'],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 'map4',
+                title: 'تفسير سورة إبراهيم من ٤٢ - ٥٢',
+                shortTitle: 'سورة إبراهيم (٤٢ - ٥٢)',
+                worksheet: {
+                    matchingTitle: 'النشاط الأول: اختاري المعنى الصحيح لكل كلمة',
+                    matchingPairs: [
+                        { term: 'مهطعين', answer: 'مسرعين إلى أرض المحشر' },
+                        { term: 'أفئدتهم هواء', answer: 'قلوبهم خاوية' },
+                        { term: 'مقنعي رؤوسهم', answer: 'رافعي رؤوسهم' },
+                        { term: 'مقرنين بالأصفاد', answer: 'مقيدين بالسلاسل' }
+                    ],
+                    matchingOptions: [
+                        'مسرعين إلى أرض المحشر',
+                        'قلوبهم خاوية',
+                        'رافعي رؤوسهم',
+                        'مقيدين بالسلاسل'
+                    ],
+                    selectTitle: 'النشاط الثاني: اختاري الإجابة الصحيحة لكل سؤال',
+                    selectQuestions: [
+                        {
+                            prompt: 'الغرض من الاستفهام في قوله تعالى {أولم تكونوا أقسمتم من قبل ما لكم من زوال} هو:',
+                            answer: 'التوبيخ',
+                            options: ['التهديد', 'التوبيخ', 'التعجب']
+                        },
+                        {
+                            prompt: 'الفائدة الخاصة بالمؤمنين من نزول القرآن الكريم هي:',
+                            answer: 'أن فيه تذكرة وعظة لأصحاب العقول السليمة',
+                            options: [
+                                'أن فيه تذكرة وعظة لأصحاب العقول السليمة',
+                                'تقييدهم بالسلاسل',
+                                'الرسوخ والعلو والنفع'
+                            ]
+                        },
+                        {
+                            prompt: 'صور العذاب النفسي المعد للكفار يوم القيامة هي:',
+                            answer: 'شدة الفزع، عدم إجابة طلبهم، توبيخهم بسبب تفريطهم، تقييدهم بالسلاسل',
+                            options: [
+                                'شدة الفزع، عدم إجابة طلبهم، توبيخهم بسبب تفريطهم، تقييدهم بالسلاسل',
+                                'الصفح الجميل، التواضع، الإعراض عن المستهزئين',
+                                'العلم، الإخلاص، المحبة، اليقين'
+                            ]
+                        },
+                        {
+                            prompt: 'من فوائد نزول القرآن الكريم العامة:',
+                            answer: 'أنه تبليغ للناس، فيه تخويف للناس من عذاب الله، ليعلم الناس من حججه أن المعبود بحق هو الله',
+                            options: [
+                                'أنه تبليغ للناس، فيه تخويف للناس من عذاب الله، ليعلم الناس من حججه أن المعبود بحق هو الله',
+                                'مفتاح للجنة وموجبة للفوز بشفاعة النبي عليه السلام',
+                                'خلقه تعالى بيديه ونفخ فيه من روحه'
+                            ]
+                        }
+                    ]
+                },
+                quiz: [
+                    {
+                        q: 'معنى كلمة (مهطعين):',
+                        options: ['رافعي رؤوسهم', 'مسرعين إلى أرض المحشر', 'قلوبهم خاوية'],
+                        correct: 1
+                    },
+                    {
+                        q: 'معنى (أفئدتهم هواء):',
+                        options: ['قلوبهم خاوية', 'مقيدين بالسلاسل', 'مسرعين إلى أرض المحشر'],
+                        correct: 0
+                    },
+                    {
+                        q: 'معنى (مقنعي رؤوسهم):',
+                        options: ['مقيدين بالسلاسل', 'رافعي رؤوسهم', 'قلوبهم خاوية'],
+                        correct: 1
+                    },
+                    {
+                        q: 'معنى (مقرنين بالأصفاد):',
+                        options: ['مقيدين بالسلاسل', 'رافعي رؤوسهم', 'مسرعين إلى أرض المحشر'],
+                        correct: 0
+                    },
+                    {
+                        q: 'الغرض من الاستفهام في قوله تعالى {أولم تكونوا أقسمتم من قبل ما لكم من زوال}:',
+                        options: ['التهديد', 'التوبيخ', 'التشجيع'],
+                        correct: 1
+                    },
+                    {
+                        q: 'الفائدة الخاصة بالمؤمنين من نزول القرآن الكريم هي:',
+                        options: ['أن فيه تذكرة وعظة لأصحاب العقول السليمة', 'شدة الفزع', 'عدم إجابة طلبهم'],
+                        correct: 0
+                    },
+                    {
+                        q: 'أي مما يلي يعد من صور العذاب النفسي المعد للكفار يوم القيامة؟',
+                        options: ['شدة الفزع وعدم إجابة طلبهم', 'الرضاء بما قسم الله', 'نعيم أبدي لا يتقطع'],
+                        correct: 0
+                    },
+                    {
+                        q: 'من فوائد نزول القرآن الكريم العامة:',
+                        options: ['أنه تبليغ للناس وفيه تخويف للناس من عذاب الله', 'تفسير القرآن بالقرآن', 'الإنفاق في العلن'],
+                        correct: 0
+                    }
+                ],
+                gameBoxes: [
+                    {
+                        boxTitle: 'الصندوق الأول',
+                        question: 'ما معنى (مهطعين)؟',
+                        options: ['مسرعين إلى أرض المحشر', 'رافعي رؤوسهم', 'قلوبهم خاوية'],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق الثاني',
+                        question: 'ما معنى (أفئدتهم هواء)؟',
+                        options: ['مقيدين بالسلاسل', 'قلوبهم خاوية', 'مسرعين إلى أرض المحشر'],
+                        correct: 1
+                    },
+                    {
+                        boxTitle: 'الصندوق الثالث',
+                        question: 'ما معنى (مقنعي رؤوسهم) و(مقرنين بالأصفاد) على الترتيب؟',
+                        options: [
+                            'رافعي رؤوسهم / مقيدين بالسلاسل',
+                            'مقيدين بالسلاسل / رافعي رؤوسهم',
+                            'مسرعين إلى أرض المحشر / قلوبهم خاوية'
+                        ],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق الرابع',
+                        question: 'ما الغرض من الاستفهام في قوله تعالى {أولم تكونوا أقسمتم من قبل ما لكم من زوال}؟',
+                        options: ['التوبيخ', 'التهديد', 'التذكير'],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق الخامس',
+                        question: 'ما صور العذاب النفسي المعد للكفار يوم القيامة؟',
+                        options: ['شدة الفزع، عدم إجابة طلبهم، توبيخهم بسبب تفريطهم، تقييدهم بالسلاسل', 'شدة الفزع فقط', 'عدم إجابة طلبهم فقط'],
+                        correct: 0
+                    },
+                    {
+                        boxTitle: 'الصندوق السادس',
+                        question: 'ما الفائدة الخاصة بالمؤمنين من نزول القرآن الكريم؟',
+                        options: ['أن فيه تذكرة وعظة لأصحاب العقول السليمة', 'أنه تبليغ للناس فقط', 'تقييد الكفار بالسلاسل'],
+                        correct: 0
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE & FIREBASE SETUP
+        // ==========================================
+        let currentTab = 'worksheets';
+        let currentMapId = 'map1';
+        let studentName = '';
+        let studentClass = '';
+        let pendingAction = null;
+
+        let timerInterval = null;
+        let startTimeMs = null;
+        let elapsedSeconds = 0;
+
+        // Teacher Auth (Secret PIN: 1267 - never displayed in UI)
+        let isTeacherAuthenticated = false;
+        const TEACHER_PASS = '1267';
+
+        let allResults = [];
+        let lastResultReportText = '';
+
+        let gameState = {
+            openedBoxes: {},
+            activeBoxIndex: null,
+            score: 0
+        };
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, (user) => {
+                        currentUser = user;
+                        if (user) {
+                            subscribeToResults();
+                        }
+                    });
+                }
+            } catch (err) {
+                console.error("Firebase init notice:", err);
+            }
+        }
+
+        function subscribeToResults() {
+            if (!db || !currentUser) return;
+            const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'tafsir_results');
+            onSnapshot(resultsCol, (snapshot) => {
+                const cloudData = [];
+                snapshot.forEach((doc) => {
+                    cloudData.push({ id: doc.id, ...doc.data() });
+                });
+                cloudData.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                allResults = cloudData;
+                if (currentTab === 'teacher' && isTeacherAuthenticated) {
+                    renderTeacherDashboard();
+                }
+            }, (error) => {
+                console.error("Snapshot error:", error);
+            });
+        }
+
+        // ==========================================
+        // 3. TIMER & ATTEMPT TRACKING HELPERS
+        // ==========================================
+        function startActivityTimer() {
+            stopActivityTimer();
+            startTimeMs = Date.now();
+            elapsedSeconds = 0;
+            const badge = document.getElementById('liveTimerBadge');
+            const text = document.getElementById('liveTimerText');
+            badge.classList.remove('hidden');
+            badge.classList.add('flex');
+            text.textContent = '00:00';
+
+            timerInterval = setInterval(() => {
+                elapsedSeconds = Math.floor((Date.now() - startTimeMs) / 1000);
+                text.textContent = formatDuration(elapsedSeconds);
+            }, 1000);
+        }
+
+        function stopActivityTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            const badge = document.getElementById('liveTimerBadge');
+            badge.classList.add('hidden');
+            badge.classList.remove('flex');
+        }
+
+        function formatDuration(totalSec) {
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function formatDurationArabic(totalSec) {
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            if (mins === 0) return `${secs} ثانية`;
+            return `${mins} دقيقة و ${secs} ثانية`;
+        }
+
+        function calculateAttemptNumber(sName, mapTitle, activityType) {
+            const normalizedName = sName.trim().toLowerCase();
+            const previous = allResults.filter(r =>
+                (r.studentName || '').trim().toLowerCase() === normalizedName &&
+                r.mapTitle === mapTitle &&
+                r.activityType === activityType
+            );
+            return previous.length + 1;
+        }
+
+        async function recordResult(mapObj, activityType, score, maxScore) {
+            const finalSeconds = Math.max(1, elapsedSeconds);
+            stopActivityTimer();
+
+            const attemptNum = calculateAttemptNumber(studentName, mapObj.title, activityType);
+            const formattedTime = formatDurationArabic(finalSeconds);
+            const nowStr = new Date().toLocaleString('ar-SA', {
+                hour: '2-digit',
+                minute: '2-digit',
+                day: 'numeric',
+                month: 'short'
+            });
+
+            const entry = {
+                studentName: studentName.trim(),
+                studentClass: studentClass.trim() || 'غير محدد',
+                mapId: mapObj.id,
+                mapTitle: mapObj.title,
+                activityType: activityType,
+                score: score,
+                maxScore: maxScore,
+                durationSeconds: finalSeconds,
+                durationText: formattedTime,
+                attemptCount: attemptNum,
+                timestamp: Date.now(),
+                dateText: nowStr
+            };
+
+            allResults.unshift(entry);
+
+            if (db && currentUser) {
+                try {
+                    const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'tafsir_results');
+                    await addDoc(resultsCol, entry);
+                } catch (e) {
+                    console.error("Failed to save to cloud:", e);
+                }
+            }
+
+            showResultModal(entry);
+        }
+
+        // ==========================================
+        // 4. MODAL & NAVIGATION CONTROLLERS
+        // ==========================================
+        window.openStudentModal = function(callback = null) {
+            pendingAction = callback;
+            document.getElementById('inputStudentName').value = studentName;
+            document.getElementById('inputStudentClass').value = studentClass;
+            document.getElementById('modalErrorMsg').classList.add('hidden');
+            const modal = document.getElementById('studentModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeStudentModal = function() {
+            const modal = document.getElementById('studentModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingAction = null;
+        };
+
+        window.saveStudentAndProceed = function() {
+            const nameVal = document.getElementById('inputStudentName').value.trim();
+            const classVal = document.getElementById('inputStudentClass').value.trim();
+            if (!nameVal) {
+                document.getElementById('modalErrorMsg').classList.remove('hidden');
+                return;
+            }
+            studentName = nameVal;
+            studentClass = classVal;
+            document.getElementById('studentDisplayLabel').textContent = studentClass
+                ? `${studentName} - ${studentClass}`
+                : studentName;
+
+            const actionToRun = pendingAction;
+            closeStudentModal();
+            showToast(`تم تسجيل اسم الطالبة: ${studentName}`);
+            if (typeof actionToRun === 'function') {
+                actionToRun();
+            } else {
+                renderCurrentView();
+            }
+        };
+
+        function ensureStudentRegistered(callback) {
+            if (!studentName) {
+                openStudentModal(callback);
+                return false;
+            }
+            return true;
+        }
+
+        function showResultModal(entry) {
+            document.getElementById('resName').textContent = `${entry.studentName} (${entry.studentClass})`;
+            document.getElementById('resMap').textContent = entry.mapTitle;
+            document.getElementById('resType').textContent = entry.activityType;
+            document.getElementById('resScore').textContent = `${entry.score} من ${entry.maxScore}`;
+            document.getElementById('resTime').textContent = entry.durationText;
+            document.getElementById('resAttempt').textContent = entry.attemptCount === 1
+                ? 'المحاولة الأولى'
+                : `المحاولة ${entry.attemptCount} (عدد مرات الإعادة: ${entry.attemptCount - 1})`;
+
+            lastResultReportText =
+`تقرير نتيجة طالبة - منصة التفسير التفاعلية
+إعداد المعلمة : رزيقة الهذلي
+----------------------------------
+اسم الطالبة: ${entry.studentName}
+الشعبة: ${entry.studentClass}
+الدرس: ${entry.mapTitle}
+النشاط: ${entry.activityType}
+الدرجة: ${entry.score} من ${entry.maxScore}
+الوقت المستغرق: ${entry.durationText}
+رقم المحاولة: ${entry.attemptCount}`;
+
+            document.getElementById('copyFeedback').classList.add('hidden');
+            const modal = document.getElementById('resultModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        window.closeResultModal = function() {
+            const modal = document.getElementById('resultModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.copyResultReport = function() {
+            const textarea = document.createElement('textarea');
+            textarea.value = lastResultReportText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            document.getElementById('copyFeedback').classList.remove('hidden');
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        window.switchMainTab = function(tabName) {
+            stopActivityTimer();
+            currentTab = tabName;
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('border-amber-300', 'text-white', 'bg-white/10');
+                btn.classList.add('border-transparent', 'text-teal-100');
+            });
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.add('border-amber-300', 'text-white', 'bg-white/10');
+                activeBtn.classList.remove('border-transparent', 'text-teal-100');
+            }
+
+            const mapSelector = document.getElementById('mapSelectorContainer');
+            const sectionBadge = document.getElementById('sectionBadge');
+
+            if (tabName === 'teacher') {
+                mapSelector.classList.add('hidden');
+            } else {
+                mapSelector.classList.remove('hidden');
+                if (tabName === 'worksheets') sectionBadge.textContent = 'قسم أوراق العمل التفاعلية';
+                if (tabName === 'quizzes') sectionBadge.textContent = 'قسم الاختبارات القصيرة التفاعلية';
+                if (tabName === 'games') sectionBadge.textContent = 'قسم الألعاب التفاعلية';
+            }
+
+            renderMapSelector();
+            renderCurrentView();
+        };
+
+        window.selectMap = function(mapId) {
+            stopActivityTimer();
+            currentMapId = mapId;
+            renderMapSelector();
+            renderCurrentView();
+        };
+
+        function renderMapSelector() {
+            const grid = document.getElementById('mapButtonsGrid');
+            grid.innerHTML = MAPS_DATA.map((m, idx) => {
+                const isSelected = m.id === currentMapId;
+                return `
+                    <button onclick="selectMap('${m.id}')" class="text-right p-3 rounded-xl border-2 transition flex items-center gap-3 ${
+                        isSelected
+                            ? 'border-teal-700 bg-teal-50 text-teal-950 shadow-sm'
+                            : 'border-slate-200 bg-white hover:border-teal-300 text-slate-700'
+                    }">
+                        <span class="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0 ${
+                            isSelected ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700'
+                        }">${idx + 1}</span>
+                        <span class="font-bold text-sm leading-snug">${m.title}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderCurrentView() {
+            const container = document.getElementById('appContent');
+            container.innerHTML = '';
+            container.classList.remove('fade-in');
+            void container.offsetWidth;
+            container.classList.add('fade-in');
+
+            const mapObj = MAPS_DATA.find(m => m.id === currentMapId);
+
+            if (currentTab === 'worksheets') {
+                renderWorksheetIntroOrActive(mapObj);
+            } else if (currentTab === 'quizzes') {
+                renderQuizIntroOrActive(mapObj);
+            } else if (currentTab === 'games') {
+                renderGameIntroOrActive(mapObj);
+            } else if (currentTab === 'teacher') {
+                renderTeacherDashboard();
+            }
+        }
+
+        // ==========================================
+        // 5. SECTION 1: INTERACTIVE WORKSHEETS
+        // ==========================================
+        function renderWorksheetIntroOrActive(mapObj) {
+            const container = document.getElementById('appContent');
+            const prevAttempts = studentName ? calculateAttemptNumber(studentName, mapObj.title, 'ورقة عمل تفاعلية') - 1 : 0;
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center max-w-2xl mx-auto">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-teal-50 text-teal-800 font-bold text-xs mb-3 border border-teal-200">
+                        ورقة عمل تفاعلية
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">${mapObj.title}</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed">
+                        أنشطة تفاعلية تشمل مطابقة المفردات وإكمال العبارات مع التصحيح الفوري وحساب الوقت المستغرق.
+                    </p>
+                    ${studentName ? `
+                        <div class="bg-slate-50 rounded-xl p-3.5 mb-6 border border-slate-200 text-sm text-slate-700 flex flex-wrap items-center justify-center gap-4">
+                            <span>الطالبة: <strong>${studentName}</strong></span>
+                            <span>عدد المحاولات السابقة: <strong>${prevAttempts}</strong></span>
+                        </div>
+                    ` : ''}
+                    <button onclick="startWorksheetSession()" class="bg-teal-700 hover:bg-teal-800 text-white font-extrabold py-3.5 px-8 rounded-xl shadow transition text-base">
+                        بدء ورقة العمل
+                    </button>
+                </div>
+            `;
+        }
+
+        window.startWorksheetSession = function() {
+            if (!ensureStudentRegistered(() => startWorksheetSession())) return;
+
+            const mapObj = MAPS_DATA.find(m => m.id === currentMapId);
+            const ws = mapObj.worksheet;
+            startActivityTimer();
+
+            const shuffledMatchOpts = [...ws.matchingOptions].sort(() => Math.random() - 0.5);
+
+            const container = document.getElementById('appContent');
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-5 sm:p-8 shadow-sm border border-slate-200 space-y-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full">ورقة عمل تفاعلية</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1.5">${mapObj.title}</h2>
+                        </div>
+                        <div class="text-xs sm:text-sm text-slate-600 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
+                            الطالبة: <strong class="text-slate-800">${studentName}</strong>
+                        </div>
+                    </div>
+
+                    <!-- Activity 1: Matching via Dropdown -->
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-extrabold text-teal-900 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center text-sm">١</span>
+                            ${ws.matchingTitle}
+                        </h3>
+                        <div class="grid grid-cols-1 gap-3">
+                            ${ws.matchingPairs.map((pair, idx) => `
+                                <div id="ws-match-row-${idx}" class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 transition">
+                                    <div class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                                        <span class="text-teal-700 font-extrabold">${idx + 1}.</span> ${pair.term}
+                                    </div>
+                                    <div class="md:w-1/2">
+                                        <select id="ws-match-select-${idx}" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-medium focus:ring-2 focus:ring-teal-500 outline-none">
+                                            <option value="">-- اختاري الإجابة --</option>
+                                            ${shuffledMatchOpts.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                                        </select>
+                                        <p id="ws-match-fb-${idx}" class="text-xs font-bold mt-1.5 hidden"></p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Activity 2: Completion Select -->
+                    <div class="space-y-4 pt-2">
+                        <h3 class="text-lg font-extrabold text-teal-900 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center text-sm">٢</span>
+                            ${ws.selectTitle}
+                        </h3>
+                        <div class="space-y-4">
+                            ${ws.selectQuestions.map((qItem, idx) => `
+                                <div id="ws-comp-row-${idx}" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 transition">
+                                    <p class="font-bold text-slate-800 text-sm sm:text-base">${idx + 1}. ${qItem.prompt}</p>
+                                    <select id="ws-comp-select-${idx}" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-medium focus:ring-2 focus:ring-teal-500 outline-none">
+                                        <option value="">-- اختاري الإجابة --</option>
+                                        ${qItem.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                                    </select>
+                                    <p id="ws-comp-fb-${idx}" class="text-xs font-bold hidden"></p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <button id="submitWorksheetBtn" onclick="gradeWorksheet()" class="bg-teal-700 hover:bg-teal-800 text-white font-extrabold py-3 px-8 rounded-xl shadow transition">
+                            تصحيح ورقة العمل وإرسال النتيجة
+                        </button>
+                        <button onclick="startWorksheetSession()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-5 rounded-xl transition text-sm">
+                            إعادة المحاولة
+                        </button>
+                    </div>
+                </div>
+            `;
+        };
+
+        window.gradeWorksheet = function() {
+            const mapObj = MAPS_DATA.find(m => m.id === currentMapId);
+            const ws = mapObj.worksheet;
+            let score = 0;
+            const total = ws.matchingPairs.length + ws.selectQuestions.length;
+
+            ws.matchingPairs.forEach((pair, idx) => {
+                const sel = document.getElementById(`ws-match-select-${idx}`);
+                const row = document.getElementById(`ws-match-row-${idx}`);
+                const fb = document.getElementById(`ws-match-fb-${idx}`);
+                sel.disabled = true;
+                fb.classList.remove('hidden');
+
+                if (sel.value === pair.answer) {
+                    score++;
+                    row.classList.remove('bg-slate-50', 'border-slate-200');
+                    row.classList.add('bg-emerald-50', 'border-emerald-300');
+                    fb.textContent = 'صحيح';
+                    fb.className = 'text-xs font-bold mt-1.5 text-emerald-700';
+                } else {
+                    row.classList.remove('bg-slate-50', 'border-slate-200');
+                    row.classList.add('bg-rose-50', 'border-rose-300');
+                    fb.textContent = `غير صحيح - الإجابة الصحيحة: ${pair.answer}`;
+                    fb.className = 'text-xs font-bold mt-1.5 text-rose-700';
+                }
+            });
+
+            ws.selectQuestions.forEach((qItem, idx) => {
+                const sel = document.getElementById(`ws-comp-select-${idx}`);
+                const row = document.getElementById(`ws-comp-row-${idx}`);
+                const fb = document.getElementById(`ws-comp-fb-${idx}`);
+                sel.disabled = true;
+                fb.classList.remove('hidden');
+
+                if (sel.value === qItem.answer) {
+                    score++;
+                    row.classList.remove('bg-slate-50', 'border-slate-200');
+                    row.classList.add('bg-emerald-50', 'border-emerald-300');
+                    fb.textContent = 'صحيح';
+                    fb.className = 'text-xs font-bold mt-1.5 text-emerald-700';
+                } else {
+                    row.classList.remove('bg-slate-50', 'border-slate-200');
+                    row.classList.add('bg-rose-50', 'border-rose-300');
+                    fb.textContent = `غير صحيح - الإجابة الصحيحة: ${qItem.answer}`;
+                    fb.className = 'text-xs font-bold mt-1.5 text-rose-700';
+                }
+            });
+
+            const submitBtn = document.getElementById('submitWorksheetBtn');
+            if (submitBtn) submitBtn.classList.add('hidden');
+
+            recordResult(mapObj, 'ورقة عمل تفاعلية', score, total);
+        };
+
+        // ==========================================
+        // 6. SECTION 2: INTERACTIVE SHORT QUIZZES
+        // ==========================================
+        function renderQuizIntroOrActive(mapObj) {
+            const container = document.getElementById('appContent');
+            const prevAttempts = studentName ? calculateAttemptNumber(studentName, mapObj.title, 'اختبار قصير تفاعلي') - 1 : 0;
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center max-w-2xl mx-auto">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-50 text-indigo-800 font-bold text-xs mb-3 border border-indigo-200">
+                        اختبار قصير تفاعلي
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">${mapObj.title}</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed">
+                        اختبار قصير مكون من ${mapObj.quiz.length} أسئلة اختيار من متعدد مع احتساب الدرجة والوقت وعدد مرات الإعادة.
+                    </p>
+                    ${studentName ? `
+                        <div class="bg-slate-50 rounded-xl p-3.5 mb-6 border border-slate-200 text-sm text-slate-700 flex flex-wrap items-center justify-center gap-4">
+                            <span>الطالبة: <strong>${studentName}</strong></span>
+                            <span>عدد المحاولات السابقة: <strong>${prevAttempts}</strong></span>
+                        </div>
+                    ` : ''}
+                    <button onclick="startQuizSession()" class="bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold py-3.5 px-8 rounded-xl shadow transition text-base">
+                        بدء الاختبار القصير
+                    </button>
+                </div>
+            `;
+        }
+
+        window.startQuizSession = function() {
+            if (!ensureStudentRegistered(() => startQuizSession())) return;
+
+            const mapObj = MAPS_DATA.find(m => m.id === currentMapId);
+            startActivityTimer();
+
+            const container = document.getElementById('appContent');
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-5 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs font-bold text-indigo-800 bg-indigo-50 px-3 py-1 rounded-full">اختبار قصير (${mapObj.quiz.length} درجات)</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1.5">${mapObj.title}</h2>
+                        </div>
+                        <div class="text-xs sm:text-sm text-slate-600 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
+                            الطالبة: <strong class="text-slate-800">${studentName}</strong>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        ${mapObj.quiz.map((item, qIdx) => `
+                            <div id="quiz-card-${qIdx}" class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3 transition">
+                                <p class="font-extrabold text-slate-800 text-base">
+                                    <span class="inline-block w-6 h-6 rounded-full bg-indigo-700 text-white text-xs text-center leading-6 ml-1.5">${qIdx + 1}</span>
+                                    ${item.q}
+                                </p>
+                                <div class="grid grid-cols-1 gap-2">
+                                    ${item.options.map((opt, oIdx) => `
+                                        <label id="quiz-opt-label-${qIdx}-${oIdx}" class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                            <input type="radio" name="quiz_q_${qIdx}" value="${oIdx}" class="w-4 h-4 text-indigo-700 focus:ring-indigo-500">
+                                            <span class="text-sm sm:text-base font-medium text-slate-700">${opt}</span>
+                                        </label>
+                                    `).join('')}
+                                </div>
+                                <p id="quiz-fb-${qIdx}" class="text-xs font-bold hidden"></p>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <button id="submitQuizBtn" onclick="gradeQuiz()" class="bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold py-3 px-8 rounded-xl shadow transition">
+                            اعتماد الإجابات وإرسال النتيجة
+                        </button>
+                        <button onclick="startQuizSession()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-5 rounded-xl transition text-sm">
+                            إعادة الاختبار
+                        </button>
+                    </div>
+                </div>
+            `;
+        };
+
+        window.gradeQuiz = function() {
+            const mapObj = MAPS_DATA.find(m => m.id === currentMapId);
+            let score = 0;
+            const total = mapObj.quiz.length;
+
+            mapObj.quiz.forEach((item, qIdx) => {
+                const selected = document.querySelector(`input[name="quiz_q_${qIdx}"]:checked`);
+                const chosenIdx = selected ? parseInt(selected.value, 10) : -1;
+                const card = document.getElementById(`quiz-card-${qIdx}`);
+                const fb = document.getElementById(`quiz-fb-${qIdx}`);
+
+                document.querySelectorAll(`input[name="quiz_q_${qIdx}"]`).forEach(inp => inp.disabled = true);
+                fb.classList.remove('hidden');
+
+                if (chosenIdx === item.correct) {
+                    score++;
+                    card.classList.remove('bg-slate-50', 'border-slate-200');
+                    card.classList.add('bg-emerald-50', 'border-emerald-300');
+                    const lbl = document.getElementById(`quiz-opt-label-${qIdx}-${chosenIdx}`);
+                    if (lbl) lbl.classList.add('border-emerald-500', 'bg-emerald-100/60');
+                    fb.textContent = 'إجابة صحيحة';
+                    fb.className = 'text-xs font-bold text-emerald-700';
+                } else {
+                    card.classList.remove('bg-slate-50', 'border-slate-200');
+                    card.classList.add('bg-rose-50', 'border-rose-300');
+                    if (chosenIdx !== -1) {
+                        const wrongLbl = document.getElementById(`quiz-opt-label-${qIdx}-${chosenIdx}`);
+                        if (wrongLbl) wrongLbl.classList.add('border-rose-400', 'bg-rose-100/60');
+                    }
+                    const correctLbl = document.getElementById(`quiz-opt-label-${qIdx}-${item.correct}`);
+                    if (correctLbl) correctLbl.classList.add('border-emerald-500', 'bg-emerald-100/60');
+                    fb.textContent = `إجابة غير صحيحة - الإجابة الصحيحة: ${item.options[item.correct]}`;
+                    fb.className = 'text-xs font-bold text-rose-700';
+                }
+            });
+
+            const btn = document.getElementById('submitQuizBtn');
+            if (btn) btn.classList.add('hidden');
+
+            recordResult(mapObj, 'اختبار قصير تفاعلي', score, total);
+        };
+
+        // ==========================================
+        // 7. SECTION 3: INTERACTIVE BOXES GAME
+        // ==========================================
+        function renderGameIntroOrActive(mapObj) {
+            const container = document.getElementById('appContent');
+            const prevAttempts = studentName ? calculateAttemptNumber(studentName, mapObj.title, 'لعبة الصناديق التفاعلية') - 1 : 0;
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center max-w-2xl mx-auto">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-amber-50 text-amber-800 font-bold text-xs mb-3 border border-amber-200">
+                        لعبة تفاعلية
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">${mapObj.title}</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed">
+                        لعبة فتح الصناديق الستة؛ اختاري كل صندوق وأجيبي عن السؤال المخصص له لجمع النقاط.
+                    </p>
+                    ${studentName ? `
+                        <div class="bg-slate-50 rounded-xl p-3.5 mb-6 border border-slate-200 text-sm text-slate-700 flex flex-wrap items-center justify-center gap-4">
+                            <span>الطالبة: <strong>${studentName}</strong></span>
+                            <span>عدد المحاولات السابقة: <strong>${prevAttempts}</strong></span>
+                        </div>
+                    ` : ''}
+                    <button onclick="startGameSession()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-3.5 px-8 rounded-xl shadow transition text-base">
+                        بدء اللعبة التفاعلية
+                    </button>
+                </div>
+            `;
+        }
+
+        window.startGameSession = function() {
+            if (!ensureStudentRegistered(() => startGameSession())) return;
+
+            const mapObj = MAPS_DATA.find(m => m.id === currentMapId);
+            gameState = {
+                openedBoxes: {},
+                activeBoxIndex: null,
+                score: 0
+            };
+            startActivityTimer();
+            renderGameBoard(mapObj);
+        };
+
+        function renderGameBoard(mapObj) {
+            const container = document.getElementById('appContent');
+            const totalBoxes = mapObj.gameBoxes.length;
+            const completedCount = Object.keys(gameState.openedBoxes).length;
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-5 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs font-bold text-amber-900 bg-amber-100 px-3 py-1 rounded-full">لعبة الصناديق التفاعلية</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1.5">${mapObj.title}</h2>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3.5 py-1.5 rounded-xl text-sm font-extrabold">
+                                النقاط: ${gameState.score} من ${totalBoxes}
+                            </div>
+                            <button onclick="startGameSession()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-1.5 rounded-xl text-sm transition">
+                                إعادة اللعبة
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Boxes Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        ${mapObj.gameBoxes.map((box, idx) => {
+                            const status = gameState.openedBoxes[idx];
+                            const isActive = gameState.activeBoxIndex === idx;
+
+                            if (status) {
+                                return `
+                                    <div class="p-5 rounded-xl border-2 text-center flex flex-col items-center justify-center min-h-[125px] ${
+                                        status.isCorrect
+                                            ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+                                            : 'bg-rose-50 border-rose-300 text-rose-900'
+                                    }">
+                                        <span class="text-xs font-bold uppercase tracking-wider mb-1 px-2.5 py-0.5 rounded-full ${
+                                            status.isCorrect ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'
+                                        }">${status.isCorrect ? 'مفتوح - صحيح' : 'مفتوح - خاطئ'}</span>
+                                        <span class="font-extrabold text-base mt-1">${box.boxTitle}</span>
+                                        <span class="text-xs font-bold mt-1">${status.isCorrect ? 'درجة كاملة (١)' : 'صفر (٠)'}</span>
+                                    </div>
+                                `;
+                            }
+
+                            return `
+                                <button onclick="openGameBox(${idx})" class="box-card p-5 rounded-xl border-2 text-center flex flex-col items-center justify-center min-h-[125px] cursor-pointer ${
+                                    isActive
+                                        ? 'border-amber-500 bg-amber-50 ring-4 ring-amber-200/60'
+                                        : 'border-teal-200 bg-gradient-to-b from-teal-50/70 to-white hover:border-teal-600'
+                                }">
+                                    <span class="w-10 h-10 rounded-full bg-teal-700 text-white font-extrabold flex items-center justify-center text-base mb-2">${idx + 1}</span>
+                                    <span class="font-extrabold text-slate-800 text-sm sm:text-base">${box.boxTitle}</span>
+                                    <span class="text-xs text-teal-800 font-bold mt-1">فتح الصندوق</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Active Box Question Panel -->
+                    ${gameState.activeBoxIndex !== null ? renderActiveBoxQuestion(mapObj, gameState.activeBoxIndex) : `
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-sm text-slate-600 font-medium">
+                            ${completedCount < totalBoxes
+                                ? 'اختاري أحد الصناديق لعرض السؤال الخاص به.'
+                                : 'تم فتح جميع الصناديق.'}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function renderActiveBoxQuestion(mapObj, idx) {
+            const box = mapObj.gameBoxes[idx];
+            return `
+                <div class="p-5 sm:p-6 rounded-xl bg-amber-50/70 border-2 border-amber-300 space-y-4 fade-in">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold bg-amber-400 text-slate-950 px-3 py-1 rounded-full">${box.boxTitle}</span>
+                    </div>
+                    <h4 class="text-base sm:text-lg font-extrabold text-slate-800">${box.question}</h4>
+                    <div class="grid grid-cols-1 gap-2.5">
+                        ${box.options.map((opt, oIdx) => `
+                            <button onclick="answerGameBox(${idx}, ${oIdx})" class="text-right p-3.5 rounded-xl bg-white hover:bg-teal-700 hover:text-white border border-slate-200 hover:border-teal-700 font-bold text-sm sm:text-base text-slate-800 transition shadow-sm">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        window.openGameBox = function(idx) {
+            if (gameState.openedBoxes[idx]) return;
+            gameState.activeBoxIndex = idx;
+            const mapObj = MAPS_DATA.find(m => m.id === currentMapId);
+            renderGameBoard(mapObj);
+        };
+
+        window.answerGameBox = function(boxIdx, optionIdx) {
+            const mapObj = MAPS_DATA.find(m => m.id === currentMapId);
+            const box = mapObj.gameBoxes[boxIdx];
+            const isCorrect = optionIdx === box.correct;
+
+            if (isCorrect) {
+                gameState.score++;
+                showToast('إجابة صحيحة');
+            } else {
+                showToast(`الإجابة الصحيحة: ${box.options[box.correct]}`);
+            }
+
+            gameState.openedBoxes[boxIdx] = { isCorrect };
+            gameState.activeBoxIndex = null;
+            renderGameBoard(mapObj);
+
+            if (Object.keys(gameState.openedBoxes).length === mapObj.gameBoxes.length) {
+                setTimeout(() => {
+                    recordResult(mapObj, 'لعبة الصناديق التفاعلية', gameState.score, mapObj.gameBoxes.length);
+                }, 500);
+            }
+        };
+
+        // ==========================================
+        // 8. SECTION 4: TEACHER DASHBOARD (PIN: 1267)
+        // ==========================================
+        function renderTeacherDashboard() {
+            const container = document.getElementById('appContent');
+
+            if (!isTeacherAuthenticated) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 max-w-md mx-auto text-center">
+                        <div class="w-12 h-12 bg-teal-100 text-teal-800 rounded-xl flex items-center justify-center mx-auto mb-3 font-extrabold text-base border border-teal-200">
+                            دخول
+                        </div>
+                        <h2 class="text-2xl font-extrabold text-slate-800 mb-1">لوحة نتائج المعلمة</h2>
+                        <p class="text-sm text-teal-800 font-bold mb-4">المعلمة : رزيقة الهذلي</p>
+                        <p class="text-xs text-slate-500 mb-5 leading-relaxed">
+                            هذه اللوحة مخصصة للمعلمة فقط للاطلاع على نتائج الطالبات والوقت وعدد مرات الإعادة.
+                        </p>
+                        <div class="space-y-3">
+                            <input type="password" id="teacherPassInput" placeholder="أدخلي رمز الدخول" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center font-bold tracking-widest focus:ring-2 focus:ring-teal-500 outline-none">
+                            <p id="teacherAuthErr" class="text-xs text-rose-600 font-bold hidden">رمز الدخول غير صحيح.</p>
+                            <button onclick="loginTeacher()" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-extrabold py-3 rounded-xl shadow transition">
+                                دخول
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const filterMap = document.getElementById('filterMapSelect')?.value || 'all';
+            const filterType = document.getElementById('filterTypeSelect')?.value || 'all';
+
+            const filtered = allResults.filter(r => {
+                const matchMap = filterMap === 'all' || r.mapId === filterMap;
+                const matchType = filterType === 'all' || r.activityType === filterType;
+                return matchMap && matchType;
+            });
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200 space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">المعلمة : رزيقة الهذلي</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1.5">سجل نتائج الطالبات</h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="exportResultsCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow-sm">
+                                تصدير النتائج (CSV)
+                            </button>
+                            <button onclick="logoutTeacher()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition">
+                                خروج
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Summary -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs text-slate-500 font-bold">إجمالي المحاولات</span>
+                            <p class="text-2xl font-extrabold text-slate-800 mt-1">${allResults.length}</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-teal-50 border border-teal-200">
+                            <span class="text-xs text-teal-800 font-bold">أوراق العمل</span>
+                            <p class="text-2xl font-extrabold text-teal-950 mt-1">${allResults.filter(r => r.activityType === 'ورقة عمل تفاعلية').length}</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+                            <span class="text-xs text-indigo-800 font-bold">الاختبارات القصيرة</span>
+                            <p class="text-2xl font-extrabold text-indigo-950 mt-1">${allResults.filter(r => r.activityType === 'اختبار قصير تفاعلي').length}</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                            <span class="text-xs text-amber-900 font-bold">الألعاب التفاعلية</span>
+                            <p class="text-2xl font-extrabold text-amber-950 mt-1">${allResults.filter(r => r.activityType === 'لعبة الصناديق التفاعلية').length}</p>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="flex flex-col sm:flex-row gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">تصفية حسب الدرس:</label>
+                            <select id="filterMapSelect" onchange="renderTeacherDashboard()" class="w-full p-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700">
+                                <option value="all" ${filterMap === 'all' ? 'selected' : ''}>جميع الدروس</option>
+                                ${MAPS_DATA.map(m => `<option value="${m.id}" ${filterMap === m.id ? 'selected' : ''}>${m.title}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">تصفية حسب نوع النشاط:</label>
+                            <select id="filterTypeSelect" onchange="renderTeacherDashboard()" class="w-full p-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700">
+                                <option value="all" ${filterType === 'all' ? 'selected' : ''}>جميع الأنشطة</option>
+                                <option value="ورقة عمل تفاعلية" ${filterType === 'ورقة عمل تفاعلية' ? 'selected' : ''}>أوراق العمل التفاعلية</option>
+                                <option value="اختبار قصير تفاعلي" ${filterType === 'اختبار قصير تفاعلي' ? 'selected' : ''}>الاختبارات القصيرة التفاعلية</option>
+                                <option value="لعبة الصناديق التفاعلية" ${filterType === 'لعبة الصناديق التفاعلية' ? 'selected' : ''}>الألعاب التفاعلية</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Results Table -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-xs sm:text-sm font-extrabold border-b border-slate-200">
+                                    <th class="p-3.5">اسم الطالبة</th>
+                                    <th class="p-3.5">الشعبة</th>
+                                    <th class="p-3.5">الدرس</th>
+                                    <th class="p-3.5">النشاط</th>
+                                    <th class="p-3.5">الدرجة</th>
+                                    <th class="p-3.5">الوقت المستغرق</th>
+                                    <th class="p-3.5">عدد مرات الإعادة</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+                                ${filtered.length === 0 ? `
+                                    <tr>
+                                        <td colspan="7" class="p-8 text-center text-slate-500 font-medium">
+                                            لا توجد نتائج مسجلة ضمن هذا التصنيف.
+                                        </td>
+                                    </tr>
+                                ` : filtered.map(r => `
+                                    <tr class="hover:bg-slate-50 transition">
+                                        <td class="p-3.5 font-extrabold text-slate-800">${r.studentName}</td>
+                                        <td class="p-3.5 text-slate-600">${r.studentClass || '-'}</td>
+                                        <td class="p-3.5 font-bold text-teal-800">${r.mapTitle}</td>
+                                        <td class="p-3.5">
+                                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${
+                                                r.activityType.includes('ورقة') ? 'bg-teal-50 text-teal-800' :
+                                                r.activityType.includes('اختبار') ? 'bg-indigo-50 text-indigo-800' :
+                                                'bg-amber-50 text-amber-900'
+                                            }">${r.activityType}</span>
+                                        </td>
+                                        <td class="p-3.5 font-extrabold text-emerald-700">${r.score} / ${r.maxScore}</td>
+                                        <td class="p-3.5 font-bold text-slate-700">${r.durationText}</td>
+                                        <td class="p-3.5">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                                                r.attemptCount > 1 ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'
+                                            }">
+                                                ${r.attemptCount === 1 ? 'المحاولة ١ (إعادة ٠)' : `المحاولة ${r.attemptCount} (إعادة ${r.attemptCount - 1})`}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.renderTeacherDashboard = renderTeacherDashboard;
+
+        window.loginTeacher = function() {
+            const val = document.getElementById('teacherPassInput').value.trim();
+            if (val === TEACHER_PASS) {
+                isTeacherAuthenticated = true;
+                renderTeacherDashboard();
+            } else {
+                document.getElementById('teacherAuthErr').classList.remove('hidden');
+            }
+        };
+
+        window.logoutTeacher = function() {
+            isTeacherAuthenticated = false;
+            renderTeacherDashboard();
+        };
+
+        window.exportResultsCSV = function() {
+            if (allResults.length === 0) {
+                showToast('لا توجد نتائج لتصديرها.');
+                return;
+            }
+            const headers = ['اسم الطالبة', 'الشعبة', 'الدرس', 'النشاط', 'الدرجة', 'الدرجة الكلية', 'الوقت المستغرق', 'رقم المحاولة'];
+            const rows = allResults.map(r => [
+                `"${r.studentName}"`,
+                `"${r.studentClass || ''}"`,
+                `"${r.mapTitle}"`,
+                `"${r.activityType}"`,
+                r.score,
+                r.maxScore,
+                `"${r.durationText}"`,
+                r.attemptCount
+            ]);
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'نتائج_منصة_التفسير_رزيقة_الهذلي.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        };
+
+        // ==========================================
+        // 9. INITIALIZE APP ON WINDOW LOAD
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initFirebase();
+            renderMapSelector();
+            renderCurrentView();
+        });
+    </script>
+</body>
+</html>
